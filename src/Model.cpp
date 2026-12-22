@@ -1,7 +1,3 @@
-// --- NOTES ---
-
-// --- INCLUDES ---
-
 #include <iostream>
 #include <vector>
 #include <string>
@@ -11,29 +7,24 @@
 #include "Dataloader.h"
 #include "Batch.h"
 
-// --- CODE ---
-
-// --- CAR BUILDER CODE ---
-
-ml::ModelBuilder &ml::ModelBuilder::train_dataloader_filename(std::string filename)
+ml::ModelBuilder &ml::ModelBuilder::train_dataloader(std::string filename, int batch_size, int num_of_classes, int num_of_features, float normalization_value, int num_of_batch_in_pool)
 {
 
     if (model.gates["GATE_TRAIN_DL"])
     {
-        // need to log this
-
         std::cout << "TRAIN_DATALOADER is already set for the model. Skipping double assignment." << std::endl;
         return *this;
     }
 
-    model.train_dl = std::move(std::make_unique<DataLoader>(filename));
+    model.train_dl = std::move(std::make_unique<DataLoader>(filename, batch_size, num_of_classes, num_of_features, normalization_value, num_of_batch_in_pool));
 
     model.gates["GATE_TRAIN_DL"] = true;
 
     return *this;
 };
 
-ml::ModelBuilder &ml::ModelBuilder::test_dataloader_filename(std::string filename)
+ml::ModelBuilder &ml::ModelBuilder::test_dataloader(std::string filename, int batch_size, int num_of_classes, int num_of_features, float normalization_value, int num_of_batch_in_pool)
+
 {
     if (model.gates["GATE_TEST_DL"])
     {
@@ -42,41 +33,7 @@ ml::ModelBuilder &ml::ModelBuilder::test_dataloader_filename(std::string filenam
         std::cout << "TEST_DATALOADER is already set for the model. Skipping double assignment." << std::endl;
         return *this;
     }
-    model.test_dl = std::move(std::make_unique<DataLoader>(filename));
-
-    model.gates["GATE_TEST_DL"] = true;
-
-    return *this;
-};
-
-ml::ModelBuilder &ml::ModelBuilder::train_dataloader_filename(std::string filename, int batch_size)
-{
-
-    if (model.gates["GATE_TRAIN_DL"])
-    {
-        // need to log this
-
-        std::cout << "TRAIN_DATALOADER is already set for the model. Skipping double assignment." << std::endl;
-        return *this;
-    }
-
-    model.train_dl = std::move(std::make_unique<DataLoader>(filename, batch_size));
-
-    model.gates["GATE_TRAIN_DL"] = true;
-
-    return *this;
-};
-
-ml::ModelBuilder &ml::ModelBuilder::test_dataloader_filename(std::string filename, int batch_size)
-{
-    if (model.gates["GATE_TEST_DL"])
-    {
-        // need to log this
-
-        std::cout << "TEST_DATALOADER is already set for the model. Skipping double assignment." << std::endl;
-        return *this;
-    }
-    model.test_dl = std::move(std::make_unique<DataLoader>(filename, batch_size));
+    model.test_dl = std::move(std::make_unique<DataLoader>(filename, batch_size, num_of_classes, num_of_features, normalization_value, num_of_batch_in_pool));
 
     model.gates["GATE_TEST_DL"] = true;
 
@@ -163,10 +120,6 @@ ml::ModelBuilder &ml::ModelBuilder::CCE()
 // };
 // ---------------------------------------------------------------------------
 
-// --- MODEL CODE ---
-
-void ml::Model::test() {};
-
 void ml::Model::check_gates(std::vector<std::string> gates)
 {
     bool one_wrong = false;
@@ -195,9 +148,6 @@ void ml::Model::check_gates(std::vector<std::string> gates)
 
 void ml::Model::check_all_gates()
 {
-    /*
-    checks all the gates NEED TO DO THIS
-    */
 
     std::vector<std::string> all_gate_names;
 
@@ -403,6 +353,7 @@ void ml::Model::train()
 
 void ml::Model::shape_check()
 {
+
     Batch b;
 
     this->train_dl->get_batch(b);

@@ -1,17 +1,9 @@
-
-// --- NOTES ---
-
-// --- INCLUDES ---
-
 #ifndef CARD_H
 #define CARD_H
 
-#include <iostream>
 #include <Eigen/Core>
 
 #include "Batch.h"
-
-// --- CODE ---
 
 namespace ml
 {
@@ -19,8 +11,6 @@ namespace ml
     class Card
     {
     public:
-        // --- TEMPORARY VALUES FOR THE INTERNAL LOGIC SHARED BY ALL ---
-
         Eigen::MatrixXf input_batch;
 
         virtual void print() = 0;
@@ -43,62 +33,40 @@ namespace ml
         int in, out;
 
         Eigen::MatrixXf weight;
-
-        // --- TEMPORARY VALUES FOR THE INTERNAL LOGIC ---
-
         Eigen::MatrixXf gradient;
 
     public:
         LinearCard(int in, int out);
-
         void print() override;
-
         bool has_weight() override { return true; };
-
         void forward(Batch &b) override;
-
         void backward(Batch &b) override;
-
         void update(float lr) override;
-
         void reset_grad() override;
-
         void check_shape(Batch &b) override;
-
         ~LinearCard() override {};
     };
 
     class ReluCard : public Card
     {
 
-        // --- TEMPORARY VALUES FOR THE INTERNAL LOGIC ---
-
     public:
         ReluCard();
-
         void print() override;
-
         void forward(Batch &b) override;
-
         void backward(Batch &b) override;
-
         void check_shape(Batch &b) override;
-
         ~ReluCard() override {}
     };
 
     class LeakyReluCard : public Card
     {
-
         float alpha_for_leak = 0.01f;
-
-        // --- TEMPORARY VALUES FOR THE INTERNAL LOGIC ---
 
     public:
         LeakyReluCard();
         void print() override;
         void forward(Batch &b) override;
-
         void backward(Batch &b) override;
         ~LeakyReluCard() override {}
     };
@@ -137,7 +105,6 @@ namespace ml
         SoftmaxCard();
         void print() override;
         void forward(Batch &b) override;
-
         void backward(Batch &b) override;
         void check_shape(Batch &b) override;
         ~SoftmaxCard() override {}

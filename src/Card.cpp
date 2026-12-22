@@ -1,15 +1,9 @@
-// --- NOTES ---
-
-// --- INCLUDES ---
-
 #include <iostream>
 #include <Eigen/Core>
 #include <random>
 
 #include "Card.h"
 #include "Batch.h"
-
-// --- CODE ---
 
 void ml::Card::check_nan_inf_forward(Batch &b)
 {
@@ -119,23 +113,11 @@ void ml::LinearCard::forward(Batch &b)
 
 void ml::LinearCard::backward(Batch &b)
 {
-    //  shapes => (out, 1) * (1, in+1)
-    //  => (out, in+1) exactly the same shape as the weight which is what we want
 
-    this->gradient = (b.batch_grad_prod * this->input_batch.transpose()) / static_cast<float>(b.batch_sample.size());
-    // need to divide it all by the size because otherwise the weights are going to explode in value
-
-    // matrix without bias => (out, in)
-    // error from layer above => (out, 1) its a column vector
-    // W.T * error => (in,out) * (out, 1)
-    // (in, 1) which in here is basically the out of the next layer in the backprop
-
+    this->gradient = (b.batch_grad_prod * this->input_batch.transpose()) / static_cast<float>(b.samples_in_batch);
     Eigen::MatrixXf weight_without_bias = this->weight.leftCols(this->in);
-
     Eigen::MatrixXf current_error = weight_without_bias.transpose() * b.batch_grad_prod;
-
     b.batch_grad_prod = current_error;
-
     this->check_nan_inf_backward(b);
 };
 
@@ -164,7 +146,6 @@ void ml::LinearCard::reset_grad()
 {
     this->gradient.setZero();
 }
-
 void ml::LinearCard::check_shape(Batch &b)
 {
 
@@ -194,9 +175,7 @@ void ml::ReluCard::print()
 void ml::ReluCard::forward(Batch &b)
 {
     this->input_batch = b.batch_sample;
-
     b.batch_sample = b.batch_sample.cwiseMax(0.0f);
-
     this->check_nan_inf_forward(b);
 }
 
@@ -204,9 +183,7 @@ void ml::ReluCard::backward(Batch &b)
 {
 
     Eigen::MatrixXf relu_derivative = (this->input_batch.array() > 0.0f).cast<float>();
-
     Eigen::MatrixXf d_prev = b.batch_grad_prod.cwiseProduct(relu_derivative);
-
     b.batch_grad_prod = d_prev;
     this->check_nan_inf_backward(b);
 };
@@ -237,10 +214,8 @@ void ml::LeakyReluCard::forward(Batch &b)
     this->input_batch = b.batch_sample;
 
     float a = this->alpha_for_leak;
-
     b.batch_sample = b.batch_sample.unaryExpr([a](float val)
                                               { return val > 0.0f ? val : val * a; });
-
     this->check_nan_inf_forward(b);
 };
 
@@ -298,7 +273,6 @@ void ml::SoftmaxCard::forward(Batch &b)
 
         if (sum_exp == 0.0f)
             sum_exp = 1e-15f;
-        // safety check ?
 
         b.batch_sample.col(i) = expv / sum_exp;
     }
@@ -374,7 +348,6 @@ void ml::CCECard::forward(Batch &b)
 
 void ml::CCECard::backward(Batch &b)
 {
-    // since we are starting the product at the softmax layer for the CCE, we just skip this and do nothing
     this->check_nan_inf_backward(b);
 }
 
