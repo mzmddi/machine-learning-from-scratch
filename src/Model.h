@@ -82,7 +82,7 @@ namespace ml
 
         ModelBuilder &CCE();
         ModelBuilder &BCE();
-        // ModelBuilder &RMSE();
+        ModelBuilder &MSE();
 
         // ModelBuilder &SGD_opt();
         // ModelBuilder &MOMENTUM_opt();

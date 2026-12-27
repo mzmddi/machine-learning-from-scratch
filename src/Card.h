@@ -16,6 +16,7 @@ namespace ml
         virtual void print() = 0;
 
         virtual bool has_weight() { return false; }
+        virtual bool is_regression() { return false; }
 
         virtual void forward(Batch &b) = 0;
         virtual void backward(Batch &b) = 0;
@@ -114,6 +115,18 @@ namespace ml
         void backward(Batch &b) override;
         void check_shape(Batch &b) override;
         ~BCECard() override {};
+    };
+
+    class MSECard : public Card
+    {
+    public:
+        MSECard() {};
+        void print() override;
+        bool is_regression() override { return true; };
+        void forward(Batch &b) override;
+        void backward(Batch &b) override;
+        void check_shape(Batch &b) override;
+        ~MSECard() override {};
     };
 
 };

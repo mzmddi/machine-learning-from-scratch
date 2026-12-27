@@ -425,3 +425,35 @@ void ml::BCECard::check_shape(Batch &b)
 
     std::cout << "\toutput batch: (" << output_batch_rows << ", " << output_batch_cols << ")" << std::endl;
 }
+
+void ml::MSECard::print()
+{
+    std::cout << "MSE" << std::endl;
+}
+
+void ml::MSECard::forward(Batch &b)
+{
+    this->input_batch = b.batch_sample;
+
+    // squared error of each sample
+    b.batch_loss = (b.batch_sample - b.batch_label).colwise().squaredNorm().transpose();
+
+    this->check_nan_inf_forward(b);
+}
+
+void ml::MSECard::backward(Batch &b)
+{
+    // no activation before this, so the loss card computes the gradient itself
+    // (gradient of 1/2 * squared error)
+    b.batch_grad_prod = b.batch_sample - b.batch_label;
+    this->check_nan_inf_backward(b);
+}
+
+void ml::MSECard::check_shape(Batch &b)
+{
+    std::cout << "MSE FORWARD \t\t labels: (" << b.batch_label.rows() << ", " << b.batch_label.cols() << ")\tinput batch: (" << b.batch_sample.rows() << ", " << b.batch_sample.cols() << ")";
+
+    this->forward(b);
+
+    std::cout << "\toutput batch: (" << b.batch_sample.rows() << ", " << b.batch_sample.cols() << ")" << std::endl;
+}

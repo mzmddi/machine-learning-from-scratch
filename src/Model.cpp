@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <string>
+#include <cmath>
 
 #include "Model.h"
 #include "Card.h"
@@ -115,6 +116,12 @@ ml::ModelBuilder &ml::ModelBuilder::CCE()
 ml::ModelBuilder &ml::ModelBuilder::BCE()
 {
     model.cardstack.push_back(std::move(std::make_unique<BCECard>()));
+    return *this;
+};
+
+ml::ModelBuilder &ml::ModelBuilder::MSE()
+{
+    model.cardstack.push_back(std::move(std::make_unique<MSECard>()));
     return *this;
 };
 
@@ -331,10 +338,22 @@ void ml::Model::do_one_test_pass()
         }
     }
 
-    float accuracy = static_cast<float>(correct_total_predictions) / total_inputs * 100.0f;
+    // float accuracy = static_cast<float>(correct_total_predictions) / total_inputs * 100.0f;
 
-    std::cout << "\t\tLOSS: " << current_loss_test / total_inputs;
-    std::cout << "\tACCURACY: " << accuracy << "% (" << correct_total_predictions << "/" << total_inputs << ")" << std::endl;
+    // std::cout << "\t\tLOSS: " << current_loss_test / total_inputs;
+    // std::cout << "\tACCURACY: " << accuracy << "% (" << correct_total_predictions << "/" << total_inputs << ")" << std::endl;
+
+    if (this->cardstack.back()->is_regression())
+    {
+        std::cout << "\t\tRMSE: " << std::sqrt(current_loss_test / total_inputs) << std::endl;
+    }
+    else
+    {
+        float accuracy = static_cast<float>(correct_total_predictions) / total_inputs * 100.0f;
+
+        std::cout << "\t\tLOSS: " << current_loss_test / total_inputs;
+        std::cout << "\tACCURACY: " << accuracy << "% (" << correct_total_predictions << "/" << total_inputs << ")" << std::endl;
+    }
     this->test_dl->reset(b_test);
 }
 
@@ -356,7 +375,18 @@ void ml::Model::train()
 
         Batch b;
         this->do_one_epoch(b);
-        std::cout << "\tLOSS: " << this->EPOCH_AVG_CURRENT_LOSS << std::endl;
+
+        // std::cout << "\tLOSS: " << this->EPOCH_AVG_CURRENT_LOSS << std::endl;
+
+        if (this->cardstack.back()->is_regression())
+        {
+            std::cout << "\tRMSE: " << std::sqrt(this->EPOCH_AVG_CURRENT_LOSS) << std::endl;
+        }
+        else
+        {
+            std::cout << "\tLOSS: " << this->EPOCH_AVG_CURRENT_LOSS << std::endl;
+        }
+
         this->train_dl->reset(b);
 
         if ((this->EPOCH_REACHED % this->test_interval) == 0)
