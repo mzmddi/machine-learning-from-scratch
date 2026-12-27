@@ -71,33 +71,6 @@ namespace ml
         ~LeakyReluCard() override {}
     };
 
-    // class FlattenCard : public Card
-    // {
-    // public:
-    //     FlattenCard();
-    //     void print() override;
-    //     void forward() override;
-    //     ~FlattenCard() override {}
-    // };
-
-    // class Conv1dCard : public Card
-    // {
-    // public:
-    //     Conv1dCard();
-    //     void print() override;
-    //     void forward() override;
-    //     ~Conv1dCard() override {}
-    // };
-
-    // class Conv2dCard : public Card
-    // {
-    // public:
-    //     Conv2dCard();
-    //     void print() override;
-    //     void forward() override;
-    //     ~Conv2dCard() override {}
-    // };
-
     class SoftmaxCard : public Card
     {
 
@@ -110,15 +83,6 @@ namespace ml
         ~SoftmaxCard() override {}
     };
 
-    // class SigmoidCard : public Card
-    // {
-    // public:
-    //     SigmoidCard();
-    //     void print() override;
-    //     void forward() override;
-    //     ~SigmoidCard() override {}
-    // };
-
     class CCECard : public Card
     {
     public:
@@ -130,13 +94,27 @@ namespace ml
         ~CCECard() override {};
     };
 
-    // class MSECard : public Card
-    // {
-    // }
+    class SigmoidCard : public Card
+    {
+    public:
+        SigmoidCard();
+        void print() override;
+        void forward(Batch &b) override;
+        void backward(Batch &b) override;
+        void check_shape(Batch &b) override;
+        ~SigmoidCard() override {}
+    };
 
-    // class BCECard : public Card
-    // {
-    // }
+    class BCECard : public Card
+    {
+    public:
+        BCECard() {};
+        void print() override;
+        void forward(Batch &b) override;
+        void backward(Batch &b) override;
+        void check_shape(Batch &b) override;
+        ~BCECard() override {};
+    };
 
 };
 

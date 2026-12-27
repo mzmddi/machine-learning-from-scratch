@@ -100,25 +100,23 @@ ml::ModelBuilder &ml::ModelBuilder::SOFTMAX()
     return *this;
 };
 
+ml::ModelBuilder &ml::ModelBuilder::SIGMOID()
+{
+    model.cardstack.push_back(std::move(std::make_unique<SigmoidCard>()));
+    return *this;
+};
+
 ml::ModelBuilder &ml::ModelBuilder::CCE()
 {
     model.cardstack.push_back(std::move(std::make_unique<CCECard>()));
     return *this;
 };
 
-// --- THESE DONT EXIST YET, I NEED TO IMPLEMENT BIN CLASS and REGRESSION ---
-// ml::ModelBuilder &ml::ModelBuilder::BCE()
-// {
-//     model.cardstack.push_back(std::move(std::make_unique<BCECard>()));
-//     return *this;
-// };
-
-// ml::ModelBuilder &ml::ModelBuilder::RMSE()
-// {
-//     model.cardstack.push_back(std::move(std::make_unique<RMSECard>()));
-//     return *this;
-// };
-// ---------------------------------------------------------------------------
+ml::ModelBuilder &ml::ModelBuilder::BCE()
+{
+    model.cardstack.push_back(std::move(std::make_unique<BCECard>()));
+    return *this;
+};
 
 void ml::Model::check_gates(std::vector<std::string> gates)
 {
@@ -293,14 +291,38 @@ void ml::Model::do_one_test_pass()
             std::cout << "\rEPOCH [" << cached_epoch_reached_test << "] TEST: " << total_inputs << std::flush;
         };
 
+        // for (int i = 0; i < num_samples_in_batch_test; ++i)
+        // {
+
+        //     int max_pred_idx = 0;
+        //     int true_label_idx = 0;
+
+        //     b_test.batch_sample.col(i).maxCoeff(&max_pred_idx);
+        //     b_test.batch_label.col(i).maxCoeff(&true_label_idx);
+
+        //     if (max_pred_idx == true_label_idx)
+        //     {
+        //         correct_total_predictions++;
+        //     }
+        // }
+
         for (int i = 0; i < num_samples_in_batch_test; ++i)
         {
 
             int max_pred_idx = 0;
             int true_label_idx = 0;
 
-            b_test.batch_sample.col(i).maxCoeff(&max_pred_idx);
-            b_test.batch_label.col(i).maxCoeff(&true_label_idx);
+            if (b_test.batch_sample.rows() == 1)
+            {
+                // binary: only one output, so threshold it instead of taking the argmax
+                max_pred_idx = b_test.batch_sample(0, i) >= 0.5f ? 1 : 0;
+                true_label_idx = static_cast<int>(b_test.batch_label(0, i));
+            }
+            else
+            {
+                b_test.batch_sample.col(i).maxCoeff(&max_pred_idx);
+                b_test.batch_label.col(i).maxCoeff(&true_label_idx);
+            }
 
             if (max_pred_idx == true_label_idx)
             {

@@ -78,10 +78,10 @@ namespace ml
         ModelBuilder &RELU();
         ModelBuilder &LEAKYRELU();
         ModelBuilder &SOFTMAX();
+        ModelBuilder &SIGMOID();
 
         ModelBuilder &CCE();
-
-        // ModelBuilder &BCE();
+        ModelBuilder &BCE();
         // ModelBuilder &RMSE();
 
         // ModelBuilder &SGD_opt();

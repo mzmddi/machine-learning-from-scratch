@@ -248,11 +248,20 @@ void DataLoader::get_batch(Batch &b)
             b_data(j, i) = this->pool_data[((this->current_pool_index_reached + i) * this->num_of_features) + j];
         };
 
-        if (num_of_classes < 3)
+        // if (num_of_classes < 3)
+        // {
+        //     b_label(0, i) = this->pool_label[this->current_pool_index_reached + i];
+        // }
+        // else if (num_of_classes > 2)
+        // {
+        //     int label_position = static_cast<int>(this->pool_label[this->current_pool_index_reached + i]);
+        //     b_label(label_position, i) = 1.0f;
+        // };
+        if (this->num_of_classes == 1)
         {
             b_label(0, i) = this->pool_label[this->current_pool_index_reached + i];
         }
-        else if (num_of_classes > 2)
+        else
         {
             int label_position = static_cast<int>(this->pool_label[this->current_pool_index_reached + i]);
             b_label(label_position, i) = 1.0f;

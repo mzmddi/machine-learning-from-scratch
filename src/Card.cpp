@@ -221,33 +221,6 @@ void ml::LeakyReluCard::forward(Batch &b)
 
 void ml::LeakyReluCard::backward(Batch &b) { std::cout << "leakyRelu back" << std::endl; };
 
-// ml::FlattenCard::FlattenCard() {};
-
-// void ml::FlattenCard::print()
-// {
-//     std::cout << "FlattenCard" << std::endl;
-// }
-
-// void ml::FlattenCard::forward() {}
-
-// ml::Conv1dCard::Conv1dCard() {};
-
-// void ml::Conv1dCard::print()
-// {
-//     std::cout << "Conv1dCard" << std::endl;
-// }
-
-// void ml::Conv1dCard::forward() {}
-
-// ml::Conv2dCard::Conv2dCard() {};
-
-// void ml::Conv2dCard::print()
-// {
-//     std::cout << "Conv2dCard" << std::endl;
-// }
-
-// void ml::Conv2dCard::forward() {}
-
 ml::SoftmaxCard::SoftmaxCard() {};
 
 void ml::SoftmaxCard::print()
@@ -305,15 +278,6 @@ void ml::SoftmaxCard::check_shape(Batch &b)
     std::cout << "SOFTMAX FORWARD \t (" << input_batch_rows << ", " << input_batch_cols << ") = (" << output_batch_rows << ", " << output_batch_cols << ")" << std::endl;
 }
 
-// ml::SigmoidCard::SigmoidCard() {};
-
-// void ml::SigmoidCard::print()
-// {
-//     std::cout << "SigmoidCard" << std::endl;
-// }
-
-// void ml::SigmoidCard::forward() {}
-
 void ml::CCECard::print()
 {
     std::cout << "CCE" << std::endl;
@@ -321,7 +285,7 @@ void ml::CCECard::print()
 
 void ml::CCECard::forward(Batch &b)
 {
-    const float epsi = 1e-15f;
+    const float epsi = 1e-7f;
 
     this->input_batch = b.batch_sample;
 
@@ -361,6 +325,98 @@ void ml::CCECard::check_shape(Batch &b)
     int batch_label_cols = b.batch_label.cols();
 
     std::cout << "CCE FORWARD \t\t labels: (" << batch_label_rows << ", " << batch_label_cols << ")\tinput batch: (" << input_batch_rows << ", " << input_batch_cols << ")";
+
+    this->forward(b);
+
+    int output_batch_rows = b.batch_sample.rows();
+    int output_batch_cols = b.batch_sample.cols();
+
+    std::cout << "\toutput batch: (" << output_batch_rows << ", " << output_batch_cols << ")" << std::endl;
+}
+
+ml::SigmoidCard::SigmoidCard() {};
+
+void ml::SigmoidCard::print()
+{
+    std::cout << "SigmoidCard" << std::endl;
+}
+
+void ml::SigmoidCard::forward(Batch &b)
+{
+    this->input_batch = b.batch_sample;
+
+    b.batch_sample = (1.0f + (-b.batch_sample.array()).exp()).inverse().matrix();
+
+    this->check_nan_inf_forward(b);
+}
+
+void ml::SigmoidCard::backward(Batch &b)
+{
+
+    Eigen::MatrixXf prod = b.batch_sample - b.batch_label;
+
+    b.batch_grad_prod = prod;
+    this->check_nan_inf_backward(b);
+}
+
+void ml::SigmoidCard::check_shape(Batch &b)
+{
+
+    int input_batch_rows = b.batch_sample.rows();
+    int input_batch_cols = b.batch_sample.cols();
+
+    this->forward(b);
+
+    int output_batch_rows = b.batch_sample.rows();
+    int output_batch_cols = b.batch_sample.cols();
+
+    std::cout << "SIGMOID FORWARD \t (" << input_batch_rows << ", " << input_batch_cols << ") = (" << output_batch_rows << ", " << output_batch_cols << ")" << std::endl;
+}
+
+void ml::BCECard::print()
+{
+    std::cout << "BCE" << std::endl;
+}
+
+void ml::BCECard::forward(Batch &b)
+{
+    const float epsi = 1e-7f;
+
+    this->input_batch = b.batch_sample;
+
+    int num_of_samples = b.batch_sample.cols();
+
+    Eigen::MatrixXf clipped_preds = b.batch_sample.cwiseMax(epsi).cwiseMin(1.0f - epsi);
+
+    b.batch_loss.resize(num_of_samples);
+    b.batch_loss.setZero();
+
+    for (int i = 0; i < num_of_samples; i++)
+    {
+        float p = clipped_preds(0, i);
+        float y = b.batch_label(0, i);
+
+        b.batch_loss(i) = -(y * std::log(p) + (1.0f - y) * std::log(1.0f - p));
+    }
+
+    this->check_nan_inf_forward(b);
+}
+
+void ml::BCECard::backward(Batch &b)
+{
+    this->check_nan_inf_backward(b);
+}
+
+void ml::BCECard::check_shape(Batch &b)
+{
+
+    int input_batch_rows = b.batch_sample.rows();
+    int input_batch_cols = b.batch_sample.cols();
+
+    int batch_label_rows = b.batch_label.rows();
+    int batch_label_cols = b.batch_label.cols();
+
+    std::cout << "BCE FORWARD \t\t labels: (" << batch_label_rows << ", " << batch_label_cols << ")\tinput batch: (" << input_batch_rows << ", " << input_batch_cols << ")";
 
     this->forward(b);
 
