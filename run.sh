@@ -1,6 +1,5 @@
 # this file is for when the program runs natively on apple m2
 # running on m2, the program can use apple's special hardware
-# the other version is on docker (refering to the files docker_build.sh and docker_run.sh)
 
 mkdir build
 cd build

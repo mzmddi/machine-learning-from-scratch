@@ -49,7 +49,6 @@ message(STATUS "APPLE DETECTED - Optimizing build with Accelerate framework")
     target_compile_options(ml PRIVATE -O3 -mcpu=native)
 
 else()
-# if it is not on apple, then it's in the docker container, which is basically the same code as before. 
 message(STATUS "APPLE NOT DETECTED")
 
 option(BUILD_TESTS "Build tests using Catch2" OFF)
@@ -58,15 +57,12 @@ option(BUILD_TESTS "Build tests using Catch2" OFF)
 if (WIN32)
     include_directories(C:/eigen-3.4.1/)
 else() 
-    # 1. Check for our Docker environment first
     if(EXISTS "/usr/local/include/Eigen")
-        message(STATUS "Docker environment detected. Using manual Eigen path.")
         include_directories("/usr/local/include/Eigen")
         # We define this so the code below knows we found it
         set(EIGEN_FOUND_MANUALLY TRUE)
     endif()
 
-    # 2. If we didn't find it in Docker, try the standard find_package (for School/Mac)
     if(NOT EIGEN_FOUND_MANUALLY)
         find_package(Eigen3 REQUIRED)
         include_directories(${EIGEN3_INCLUDE_DIRS})

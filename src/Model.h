@@ -4,6 +4,8 @@
 #include <Eigen/Core>
 #include <string>
 #include <vector>
+#include <memory>
+#include <unordered_map>
 
 #include "Card.h"
 #include "Dataloader.h"
